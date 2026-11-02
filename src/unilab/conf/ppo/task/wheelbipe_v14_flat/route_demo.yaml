@@ -1,0 +1,21 @@
+# @package _global_
+defaults:
+- /task/wheelbipe_v14_flat/mujoco
+- _self_
+
+training:
+  device: cpu
+
+env:
+  auto_reset: false
+  events:
+    reset_robot:
+      func: unilab.tasks.locomotion.wheelbipe_v14.route_demo.reset_route_robot
+      mode: reset
+      params:
+        scene_id: 1
+    advance_commands:
+      func: unilab.tasks.locomotion.wheelbipe_v14.route_demo.advance_route_commands
+      mode: step
+  terminations:
+    time_out: null

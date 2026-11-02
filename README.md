@@ -122,6 +122,28 @@ uv run python tools/attach_mujoco_visuals.py \
 PPO 参数位于 `src/unilab/conf/ppo/config.yaml`。
 机器人资产及许可证位于 `src/unilab/assets/robots/wheelbipe_v14/`。
 
+固定路线测试 demo（无计时成绩）：
+
+```bash
+uv run --no-sync python -m unilab.scripts.route_demo
+```
+
+默认选取 `logs/autodl_resume/WheelbipeV14Flat/` 中最近保存的权重，
+也可使用 `--checkpoint /path/to/model.pt` 指定。
+在 CPU MuJoCo 中依次运行：两段各 5 m 的直角路线、5 m 直线、
+起终点相距 2 m 且绕过纵向 5 m 处标志物的返回路线。
+标志物半径固定为 0.15 m，返回路线的转弯半径为 1 m。
+外层导航提供前进与转向速度，PPO 策略通过实际物理仿真驱动机器人。
+每场景重新放置机器人；没有训练回合超时，也不输出计时成绩。
+在终点 0.20 m 内、实际平面速度不超过 0.08 m/s、偏航角速度不超过
+0.10 rad/s，连续保持 50 个控制步才算完成。
+标志物接触、保守净距不足、跌倒、路线偏离或 6000 步资源上限都会报告失败。
+结果、真实轨迹和三场景合并视频保存在 `logs/route_demo/<时间>/`。
+录像以机器人跟随视角铺满画面，左上角仅显示目标前进速度和偏航角速度，
+右上角为俯视小窗。成功场景最后连续停留在终点的等待画面只保留首 1 秒与
+末 2 秒；实际停稳验证、完整轨迹和失败场景均保留。
+录像需要可用的 EGL 图形驱动；训练进程可以继续运行。
+
 开发检查：
 
 ```bash
